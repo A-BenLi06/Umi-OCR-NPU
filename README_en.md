@@ -116,7 +116,7 @@ The software release package is available in `.7z` compressed format or as a sel
 
 This software does not require installation. After extraction, simply click on `Umi-OCR.exe` to start the program.
 
-To run PaddleOCR models on an Intel NPU, install the optional [OpenVINO OCR plugin](docs/openvino.md).
+To run PaddleOCR models on Intel NPU, Intel GPU, NVIDIA CUDA, or a DirectX 12 GPU, install the optional [PaddleOCR acceleration plugin](docs/openvino.md).
 
 If you encounter any problems, please submit an [Issue](https://github.com/hiroi-sora/Umi-OCR/issues) and I will do my best to assist you.
 

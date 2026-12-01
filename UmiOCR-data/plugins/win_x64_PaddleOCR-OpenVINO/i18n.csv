@@ -2,7 +2,12 @@ zh_CN,en_US,zh_TW
 PaddleOCR (OpenVINO),PaddleOCR (OpenVINO),PaddleOCR (OpenVINO)
 推理设备,Inference device,推論裝置
 Intel NPU,Intel NPU,Intel NPU
+Intel 显卡 (OpenVINO),Intel GPU (OpenVINO),Intel 顯示卡 (OpenVINO)
+NVIDIA 显卡 (CUDA),NVIDIA GPU (CUDA),NVIDIA 顯示卡 (CUDA)
+DirectX 12 显卡 (DirectML),DirectX 12 GPU (DirectML),DirectX 12 顯示卡 (DirectML)
 CPU,CPU,CPU
+CUDA / DirectML 显卡索引,CUDA / DirectML adapter index,CUDA / DirectML 顯示卡索引
+"使用 CUDA 或 DirectML 时选择显卡，从 0 开始。",Select the CUDA or DirectML adapter by its zero-based index.,"使用 CUDA 或 DirectML 時選擇顯示卡，從 0 開始。"
 校正文本方向,Correct text orientation,校正文字方向
 识别前旋转倒置的文本行。,Rotate upside-down text lines before recognition.,辨識前旋轉倒置的文字行。
 文本检测的图像最长边,Maximum image side for text detection,文字偵測的影像最長邊

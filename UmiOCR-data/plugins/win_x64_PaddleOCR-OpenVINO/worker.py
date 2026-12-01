@@ -1,16 +1,15 @@
-"""Run PaddleOCR models with OpenVINO in an isolated worker process."""
+"""Run the PP-OCR pipeline on the selected inference backend."""
 
 import base64
 import io
 import json
 import sys
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 try:
     import cv2
     import numpy as np
-    import openvino as ov
     import rapidocr
     from PIL import Image, ImageOps
     from rapidocr.ch_ppocr_det import TextDetector
@@ -30,6 +29,7 @@ MAX_LINE_WIDTH = 1280
 CLASSIFIER_SIZE = (192, 48)
 MIN_TEXT_SCORE = 0.5
 ANGLE_SCORE = 0.9
+ONNX_PROVIDERS = {"CUDA": "CUDAExecutionProvider", "DIRECTML": "DmlExecutionProvider"}
 
 
 def round_up(size, step):
@@ -50,7 +50,7 @@ def scaled_line_width(image, height):
     return (image_width * height + image_height - 1) // image_height
 
 
-class Model:
+class OpenVINOModel:
     def __init__(self, core, device, path):
         self.core = core
         self.device = device
@@ -63,40 +63,93 @@ class Model:
             model = model.clone()
             model.reshape(shape)
         compiled = self.core.compile_model(model, self.device)
-        if self.device == "NPU":
+        if self.device in ("NPU", "GPU"):
             devices = compiled.get_property("EXECUTION_DEVICES")
-            if not devices or any(device.split(".")[0] != "NPU" for device in devices):
-                raise RuntimeError(f"Expected Intel NPU execution, got {devices}.")
+            if not devices or any(device.split(".")[0] != self.device for device in devices):
+                raise RuntimeError(f"Expected OpenVINO {self.device} execution, got {devices}.")
         return compiled.create_infer_request()
 
     def __call__(self, tensor):
         shape = tensor.shape if self.device == "NPU" else None
         return self.request_for(shape).infer(tensor)[0]
 
+    def input_height(self):
+        return self.model.input().partial_shape[2].get_length()
+
+    def characters(self):
+        return self.model.get_rt_info(["framework", "character"]).value.splitlines()
+
+
+class ONNXModel:
+    def __init__(self, ort, options, provider, adapter_index, path):
+        providers = [(provider, {"device_id": adapter_index})]
+        self.session = ort.InferenceSession(str(path), sess_options=options, providers=providers)
+        if self.session.get_providers()[0] != provider:
+            raise RuntimeError(
+                f"{provider} could not start on adapter {adapter_index} for {path.name}. "
+                "Check the GPU driver, runtime dependencies, and adapter index."
+            )
+        # Prevent a failed GPU inference from being silently retried on a CPU-only session.
+        self.session.disable_fallback()
+        self.input = self.session.get_inputs()[0]
+
+    def __call__(self, tensor):
+        return self.session.run(None, {self.input.name: tensor})[0]
+
+    def input_height(self):
+        return self.input.shape[2]
+
+    def characters(self):
+        return self.session.get_modelmeta().custom_metadata_map["character"].splitlines()
+
+
+def openvino_loader(device):
+    import openvino as ov
+
+    core = ov.Core()
+    devices = core.available_devices
+    if not any(available.split(".")[0] == device for available in devices):
+        available = ", ".join(devices) or "none"
+        raise RuntimeError(
+            f"OpenVINO device {device} is unavailable (detected: {available}). "
+            "Check the Intel device driver or choose another OCR device."
+        )
+    if device in ("NPU", "GPU"):
+        core.set_property({"CACHE_DIR": str(Path(__file__).with_name("model-cache"))})
+    return partial(OpenVINOModel, core, device), core.get_property(device, "FULL_DEVICE_NAME")
+
+
+def onnx_loader(device, adapter_index):
+    import onnxruntime as ort
+
+    provider = ONNX_PROVIDERS[device]
+    if provider not in ort.get_available_providers():
+        raise RuntimeError(f"ONNX Runtime has no {provider}. Reinstall the PaddleOCR runtime.")
+    options = ort.SessionOptions()
+    if device == "DIRECTML":
+        options.enable_mem_pattern = False
+        options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    else:
+        ort.preload_dlls()
+    load_model = partial(ONNXModel, ort, options, provider, adapter_index)
+    return load_model, f"{provider}, adapter {adapter_index}"
+
 
 class PaddleOCR:
-    def __init__(self, device):
-        core = ov.Core()
-        devices = core.available_devices
-        if device not in devices:
-            available = ", ".join(devices) or "none"
-            raise RuntimeError(
-                f"OpenVINO device {device} is unavailable (detected: {available}). "
-                "Check the Intel NPU driver or select CPU in the OCR settings."
-            )
-        self.device_name = core.get_property(device, "FULL_DEVICE_NAME")
-        if device == "NPU":
-            core.set_property({"CACHE_DIR": str(Path(__file__).with_name("model-cache"))})
+    def __init__(self, device, adapter_index=0):
+        if device in ONNX_PROVIDERS:
+            load_model, self.device_name = onnx_loader(device, adapter_index)
+        else:
+            load_model, self.device_name = openvino_loader(device)
         models = Path(rapidocr.__file__).parent / "models"
-        self.detect = Model(core, device, models / "PP-OCRv6_det_small.onnx")
-        self.recognize = Model(core, device, models / "PP-OCRv6_rec_small.onnx")
-        self.classify = Model(core, device, models / "ch_ppocr_mobile_v2.0_cls_mobile.onnx")
+        self.detect = load_model(models / "PP-OCRv6_det_small.onnx")
+        self.recognize = load_model(models / "PP-OCRv6_rec_small.onnx")
+        self.classify = load_model(models / "ch_ppocr_mobile_v2.0_cls_mobile.onnx")
         # The exported model carries the ordered vocabulary for its CTC output.
-        characters = self.recognize.model.get_rt_info(["framework", "character"])
-        self.decode = CTCLabelDecode(character=characters.value.splitlines())
+        self.decode = CTCLabelDecode(character=self.recognize.characters())
         self.postprocess = DBPostProcess(box_thresh=0.5, unclip_ratio=1.6, use_dilation=True)
         self.load_image = LoadImage()
-        self.line_height = self.recognize.model.input().partial_shape[2].get_length()
+        self.line_height = self.recognize.input_height()
 
     def detect_boxes(self, image, side_limit):
         height, width = image.shape[:2]
@@ -170,7 +223,7 @@ def main():
         print(json.dumps(data), file=output, flush=True)
 
     try:
-        engine = PaddleOCR(sys.argv[1])
+        engine = PaddleOCR(sys.argv[1], int(sys.argv[2]))
     except Exception as error:
         reply({"code": 902, "data": str(error)})
         return 1
@@ -180,7 +233,7 @@ def main():
         try:
             reply(engine.run(json.loads(line)))
         except Exception as error:
-            reply({"code": 902, "data": f"[Error] PaddleOCR OpenVINO: {error}"})
+            reply({"code": 902, "data": f"[Error] PaddleOCR: {error}"})
     return 0
 
 

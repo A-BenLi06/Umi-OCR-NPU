@@ -12,8 +12,15 @@ from threading import Thread
 from umi_log import logger
 
 PLUGIN_DIR = Path(__file__).resolve().parent
-DEVICES = {"NPU": "Intel NPU", "CPU": "CPU"}
+DEVICES = {
+    "NPU": "Intel NPU",
+    "GPU": "Intel 显卡 (OpenVINO)",
+    "CUDA": "NVIDIA 显卡 (CUDA)",
+    "DIRECTML": "DirectX 12 显卡 (DirectML)",
+    "CPU": "CPU",
+}
 DEFAULT_DEVICE = "NPU"
+DEFAULT_ADAPTER_INDEX = 0
 SIDE_LIMITS = (640, 960, 1280)
 DEFAULT_SIDE_LIMIT = 960
 WORKER_TIMEOUT_SECONDS = 120
@@ -31,10 +38,18 @@ class Api:
     def __init__(self, global_options):
         self.device = global_options.get("device", DEFAULT_DEVICE)
         if self.device not in DEVICES:
-            raise ValueError(f"Unsupported OpenVINO device: {self.device!r}")
-        self.python = PLUGIN_DIR / ".venv" / "Scripts" / "python.exe"
+            raise ValueError(f"Unsupported PaddleOCR device: {self.device!r}")
+        self.adapter_index = DEFAULT_ADAPTER_INDEX
+        if self.device in ("CUDA", "DIRECTML"):
+            index = global_options.get("adapter_index", DEFAULT_ADAPTER_INDEX)
+            if type(index) is not int or index < 0:
+                raise ValueError("The GPU adapter index must be a non-negative integer.")
+            self.adapter_index = index
+        environment = ".venv-cuda" if self.device == "CUDA" else ".venv"
+        self.python = PLUGIN_DIR / environment / "Scripts" / "python.exe"
         if not self.python.is_file():
-            raise RuntimeError("Install the PaddleOCR OpenVINO runtime with install-openvino.ps1.")
+            install = "install-openvino.ps1 -WithCuda" if self.device == "CUDA" else "install-openvino.ps1"
+            raise RuntimeError(f"Install the PaddleOCR runtime with {install}.")
         self.process = None
         self.options = {}
 
@@ -50,7 +65,10 @@ class Api:
 
         try:
             self.process = subprocess.Popen(
-                [str(self.python), "-I", "-u", str(PLUGIN_DIR / "worker.py"), self.device],
+                [
+                    str(self.python), "-I", "-u", str(PLUGIN_DIR / "worker.py"),
+                    self.device, str(self.adapter_index),
+                ],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
@@ -68,10 +86,10 @@ class Api:
             reply = self._receive()
             if "device" not in reply:
                 raise RuntimeError(reply["data"])
-            logger.info(f"PaddleOCR OpenVINO device: {self.device} ({reply['device']})")
+            logger.info(f"PaddleOCR device: {self.device} ({reply['device']})")
         except (OSError, RuntimeError, ValueError) as error:
             self.stop()
-            return f"[Error] PaddleOCR OpenVINO startup failed: {error}"
+            return f"[Error] PaddleOCR startup failed: {error}"
         atexit.register(self.stop)
         return ""
 
@@ -95,14 +113,14 @@ class Api:
         try:
             line = self.replies.get(timeout=WORKER_TIMEOUT_SECONDS)
         except Empty as error:
-            raise RuntimeError("The OpenVINO worker timed out.") from error
+            raise RuntimeError("The PaddleOCR worker timed out.") from error
         if line is None:
-            raise RuntimeError("The OpenVINO worker exited unexpectedly.")
+            raise RuntimeError("The PaddleOCR worker exited unexpectedly.")
         return json.loads(line)
 
     def _run(self, image):
         if self.process is None:
-            return {"code": 901, "data": "[Error] The OpenVINO worker is unavailable."}
+            return {"code": 901, "data": "[Error] The PaddleOCR worker is unavailable."}
         try:
             request = json.dumps({**self.options, **image})
             self.process.stdin.write(request + "\n")
@@ -110,7 +128,7 @@ class Api:
             return self._receive()
         except (OSError, RuntimeError, ValueError) as error:
             self.stop()
-            return {"code": 901, "data": f"[Error] PaddleOCR OpenVINO: {error}"}
+            return {"code": 901, "data": f"[Error] PaddleOCR: {error}"}
 
     def runPath(self, image_path):
         return self._run({"path": os.fspath(image_path)})

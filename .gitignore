@@ -31,8 +31,10 @@ UmiOCR-data/lib
 UmiOCR-data/plugins/*/
 !UmiOCR-data/plugins/win_x64_PaddleOCR-OpenVINO/
 UmiOCR-data/plugins/win_x64_PaddleOCR-OpenVINO/.venv/
+UmiOCR-data/plugins/win_x64_PaddleOCR-OpenVINO/.venv-cuda/
 UmiOCR-data/plugins/win_x64_PaddleOCR-OpenVINO/model-cache/
 !UmiOCR-data/plugins/win_x64_PaddleOCR-OpenVINO/requirements.txt
+!UmiOCR-data/plugins/win_x64_PaddleOCR-OpenVINO/requirements-*.txt
 UmiOCR-data/temp
 UmiOCR-data/temp_doc
 # 允许运行环境压缩包

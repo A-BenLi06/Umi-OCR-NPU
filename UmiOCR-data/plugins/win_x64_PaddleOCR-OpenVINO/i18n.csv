@@ -1,0 +1,8 @@
+zh_CN,en_US,zh_TW
+PaddleOCR (OpenVINO),PaddleOCR (OpenVINO),PaddleOCR (OpenVINO)
+推理设备,Inference device,推論裝置
+Intel NPU,Intel NPU,Intel NPU
+CPU,CPU,CPU
+校正文本方向,Correct text orientation,校正文字方向
+识别前旋转倒置的文本行。,Rotate upside-down text lines before recognition.,辨識前旋轉倒置的文字行。
+文本检测的图像最长边,Maximum image side for text detection,文字偵測的影像最長邊

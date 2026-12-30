@@ -18,11 +18,22 @@
   </a>
 </p>
 
-<h1 align="center">Umi-OCR 文字识别工具</h1>
+<h1 align="center">Umi-OCR NPU 离线版</h1>
+
+**[下载 Windows x64 离线主包](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-offline-win-x64.zip) · [版本说明](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest)**
+
+解压主包到可写目录，双击 `Umi-OCR.exe`。在 **全局设置 → 文字识别** 中，将当前接口改为 **PaddleOCR (OpenVINO)**，选择推理设备并点击 **应用修改**。主包内置 Python、PP-OCRv6 模型、OpenVINO 和 DirectML，无需联网安装。
+
+Intel NPU 和核显可选 OpenVINO，AMD 显卡可选 DirectML。没有兼容加速设备时请选择 CPU。
+
+使用 NVIDIA CUDA 时，另下载 [CUDA 离线扩展](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-CUDA-win-x64.zip)，将两个 ZIP 解压到同一位置，合并同名的 `Umi-OCR-NPU` 文件夹。扩展依赖主包，显卡驱动需自行安装。
+
+[![PaddleOCR · Intel NPU / GPU / CUDA / DirectML / CPU](docs/paddleocr-devices.png)](docs/openvino.md)
+
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hiroi-sora/Umi-OCR?style=flat-square" alt="Umi-OCR">
+  <a href="https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest">
+    <img src="https://img.shields.io/github/v/release/A-BenLi06/Umi-OCR-NPU?style=flat-square" alt="Umi-OCR">
   </a>
   <a href="https://github.com/hiroi-sora/Umi-OCR/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/hiroi-sora/Umi-OCR?style=flat-square" alt="LICENSE">
@@ -96,7 +107,9 @@
 
 ## 下载发行版
 
-以下发布链接均长期维护，提供稳定版本的下载。
+**[Umi-OCR NPU 离线版](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest)**
+
+以下为上游 Umi-OCR 原版下载链接。
 
 - **蓝奏云** https://hiroi-sora.lanzoul.com/s/umi-ocr （国内推荐，免注册/无限速）
 - **GitHub** https://github.com/hiroi-sora/Umi-OCR/releases/latest

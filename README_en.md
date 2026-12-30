@@ -18,11 +18,20 @@
   </a>
 </p>
 
-<h1 align="center">Umi-OCR</h1>
+<h1 align="center">Umi-OCR NPU Offline</h1>
+
+**[Download Windows x64 offline ZIP](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-offline-win-x64.zip) · [Release notes](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest)**
+
+Extract to a writable folder and open `Umi-OCR.exe`. In **Global Settings**, select **PaddleOCR (OpenVINO)** as the OCR engine, choose a device and apply the changes. Python, PP-OCRv6 models, OpenVINO and DirectML are included. Use OpenVINO for Intel NPU or GPU, DirectML for AMD graphics, or CPU on other systems.
+
+For NVIDIA CUDA, extract the [CUDA add-on](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-CUDA-win-x64.zip) beside the main archive contents, merging the two `Umi-OCR-NPU` folders. The add-on requires the main package and a compatible NVIDIA driver.
+
+[![PaddleOCR · Intel NPU / GPU / CUDA / DirectML / CPU](docs/paddleocr-devices.png)](docs/openvino.md)
+
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hiroi-sora/Umi-OCR?style=flat-square" alt="Umi-OCR">
+  <a href="https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest">
+    <img src="https://img.shields.io/github/v/release/A-BenLi06/Umi-OCR-NPU?style=flat-square" alt="Umi-OCR">
   </a>
   <a href="https://github.com/hiroi-sora/Umi-OCR/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/hiroi-sora/Umi-OCR?style=flat-square" alt="LICENSE">
@@ -82,6 +91,10 @@ Developers should read [Building the Project](#Build-the-Project) before proceed
 
 ## Download Releases:
 
+**[Umi-OCR NPU Offline](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest)**
+
+Original upstream builds
+
 - **GitHub** https://github.com/hiroi-sora/Umi-OCR/releases/latest
 - **Source Forge** https://sourceforge.net/projects/umi-ocr
 - **Lanzou** https://hiroi-sora.lanzoul.com/s/umi-ocr
@@ -116,7 +129,7 @@ The software release package is available in `.7z` compressed format or as a sel
 
 This software does not require installation. After extraction, simply click on `Umi-OCR.exe` to start the program.
 
-To run PaddleOCR models on Intel NPU, Intel GPU, NVIDIA CUDA, or a DirectX 12 GPU, install the optional [PaddleOCR acceleration plugin](docs/openvino.md).
+The offline edition bundles the [PaddleOCR acceleration plugin](docs/openvino.md).
 
 If you encounter any problems, please submit an [Issue](https://github.com/hiroi-sora/Umi-OCR/issues) and I will do my best to assist you.
 

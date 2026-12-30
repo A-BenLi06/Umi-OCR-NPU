@@ -46,7 +46,10 @@ class Api:
                 raise ValueError("The GPU adapter index must be a non-negative integer.")
             self.adapter_index = index
         environment = ".venv-cuda" if self.device == "CUDA" else ".venv"
-        self.python = PLUGIN_DIR / environment / "Scripts" / "python.exe"
+        runtime = "runtime-cuda" if self.device == "CUDA" else "runtime"
+        self.python = PLUGIN_DIR / runtime / "python.exe"
+        if not self.python.is_file():
+            self.python = PLUGIN_DIR / environment / "Scripts" / "python.exe"
         if not self.python.is_file():
             install = "install-openvino.ps1 -WithCuda" if self.device == "CUDA" else "install-openvino.ps1"
             raise RuntimeError(f"Install the PaddleOCR runtime with {install}.")

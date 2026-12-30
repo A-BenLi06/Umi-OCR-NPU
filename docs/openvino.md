@@ -2,7 +2,15 @@
 
 This optional Windows x64 plugin runs the same PP-OCRv6 small detection and recognition models across OpenVINO and ONNX Runtime. A single recognition model supports Chinese (Simplified and Traditional), English, Japanese, and several other Latin-script languages. The plugin supports Umi-OCR's screenshot, batch image, and document workflows. [PP-OCRv6 model documentation](https://www.paddleocr.ai/latest/en/version3.x/algorithm/PP-OCRv6/PP-OCRv6.html)
 
-## Install
+## Offline edition
+
+Extract the [Windows x64 ZIP](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-offline-win-x64.zip) to a writable folder. Open `Umi-OCR.exe`, select **PaddleOCR (OpenVINO)** in Global Settings, choose the inference device and apply the changes. The first run may take longer while OpenVINO compiles and caches the models.
+
+![PaddleOCR engine settings](paddleocr-settings.png)
+
+For CUDA, close the app and extract the [CUDA add-on](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-CUDA-win-x64.zip) into the same parent folder. Merge the two `Umi-OCR-NPU` folders. The CUDA runtime shares the main package's models. Keep both runtime folders together. Hardware drivers are separate.
+
+## Install from source
 
 1. Extract a Windows x64 Umi-OCR release, such as the RapidOCR archive in this repository. Close Umi-OCR if it's running.
 2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). In PowerShell 7, run the installer from the repository root and pass the directory containing `Umi-OCR.exe`.

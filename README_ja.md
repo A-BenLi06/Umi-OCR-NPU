@@ -18,11 +18,20 @@
   </a>
 </p>
 
-<h1 align="center">Umi-OCR</h1>
+<h1 align="center">Umi-OCR NPU オフライン版</h1>
+
+**[Windows x64 オフライン版](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-offline-win-x64.zip) · [リリース情報](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest)**
+
+書き込み可能な場所に展開し、`Umi-OCR.exe` を起動します。全般設定で **PaddleOCR (OpenVINO)** と推論デバイスを選択し、変更を適用します。Python、PP-OCRv6 モデル、OpenVINO、DirectML を同梱しています。
+
+NVIDIA CUDA を使用する場合は、[CUDA 追加パック](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest/download/Umi-OCR-NPU-CUDA-win-x64.zip) も同じ場所に展開し、`Umi-OCR-NPU` フォルダーを統合してください。対応ドライバーが必要です。
+
+[![PaddleOCR · Intel NPU / GPU / CUDA / DirectML / CPU](docs/paddleocr-devices.png)](docs/openvino.md)
+
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hiroi-sora/Umi-OCR?style=flat-square" alt="Umi-OCR">
+  <a href="https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest">
+    <img src="https://img.shields.io/github/v/release/A-BenLi06/Umi-OCR-NPU?style=flat-square" alt="Umi-OCR">
   </a>
   <a href="https://github.com/hiroi-sora/Umi-OCR/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/hiroi-sora/Umi-OCR?style=flat-square" alt="LICENSE">
@@ -60,6 +69,10 @@
 開発者は続ける前に、[プロジェクトのビルド](#プロジェクトのビルド)を読んでください
 
 ## リリースのダウンロード:
+
+**[Umi-OCR NPU オフライン版](https://github.com/A-BenLi06/Umi-OCR-NPU/releases/latest)**
+
+上流プロジェクトの配布版
 
 - **GitHub** https://github.com/hiroi-sora/Umi-OCR/releases/latest
 - **Source Forge** https://sourceforge.net/projects/umi-ocr

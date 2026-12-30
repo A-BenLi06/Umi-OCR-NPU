@@ -21,3 +21,10 @@
 ## 2026-12-30 15:58:37 +08:00 — v2.1.5-npu.1
 
 Package the clean RapidOCR 2.1.5 distribution with the tracked acceleration plugin, setup script and guide. Install dependencies on the destination machine because development virtual environments contain machine-specific paths. Exclude local preferences and caches. Publish a Windows x64 ZIP with SHA-256 on GitHub.
+
+## 2026-12-30 16:10:13 +08:00 — Offline Windows x64 release v2.1.5-npu.2
+
+- Resolve a bundled CPython 3.13 interpreter relative to the plugin before falling back to the existing virtual environments. This keeps the extracted app independent of the build machine and retains source-install support.
+- Package a fresh RapidOCR 2.1.5 base, OpenVINO, DirectML, the PP-OCRv6 detector and recognizer, and the line orientation classifier. Keep CUDA in a separate ZIP to avoid shipping GPU libraries to everyone. Its isolated ONNX Runtime reads the main package's shared dependencies and models through a relative .pth entry.
+- Extracted to a path containing spaces and Chinese characters. Tested plugin discovery, multilingual rotated text, blank images, invalid input and invalid adapter handling with system Python removed from PATH. Repeated recognition with dev-tools/test-offline-ocr.py blocking Python socket connections and name resolution. Intel AI Boost, Arc 130T, DirectML and CPU passed. CUDA provider discovery and DLL preload passed after merging the ZIPs. No NVIDIA or AMD hardware was available for inference testing.
+- Updated Chinese, English and Japanese READMEs, captured the Chinese settings and device menu, and included the illustrated guide in the main ZIP. Publish the two ZIPs and SHA256SUMS.txt with the release.

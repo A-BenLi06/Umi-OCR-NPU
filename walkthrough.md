@@ -17,3 +17,7 @@
 - Verified on Windows 11 Pro build 26300 with a Core Ultra 5 225H and Intel AI Boost driver 32.0.100.5540. All three model stages compiled and ran on `NPU.0`. Tested CPU execution, Unicode paths, byte and Base64 inputs, blank and malformed images, upside-down text, and worker restart.
 - Tested English and Traditional Chinese through the running portable app's HTTP and command-line entry points. Exported a searchable PDF and extracted the expected text from its text layer. The CLI test used Python UTF-8 mode because the bundled CLI's legacy Windows code page could not print the multilingual result.
 - Documented setup and Intel's Windows 10 driver limitation. The test machine reported Windows 11, so Windows 10 NPU execution was outside the available verification environment.
+
+## 2026-12-30 15:58:37 +08:00 — v2.1.5-npu.1
+
+Package the clean RapidOCR 2.1.5 distribution with the tracked acceleration plugin, setup script and guide. Install dependencies on the destination machine because development virtual environments contain machine-specific paths. Exclude local preferences and caches. Publish a Windows x64 ZIP with SHA-256 on GitHub.
